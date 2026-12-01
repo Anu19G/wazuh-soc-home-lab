@@ -1,0 +1,83 @@
+</group>
+
+<group name="windows,windows_security,account_changed,adduser">
+ <rule id="100200" level="12">
+  <if_sid>60103</if_sid>
+  <field name="win.system.eventID">^4722$</field>
+  <field name="win.eventdata.targetUserName">^Guest$</field>
+  <description>Skyhunter Windows Guest account was enabled.</description>
+  <mitre>
+   <id>T1078</id>
+  </mitre>
+  <group>
+   windows,
+   windows_account_management,
+   account_enabled,
+   guest_account,
+  </group>
+ </rule>
+</group>
+
+<group name="local,syslog,sshd,authentication_failed,">
+ <rule id="100101" level="10" frequency="3" timeframe="120">
+  <if_matched_sid>5760</if_matched_sid>
+  <same_source_ip/>
+  <description>Multiple SSH login failures observed from the same source IP</description>
+  <mitre>
+   <id>T1110</id>
+  </mitre>
+  <group>authentication_failed,ssh_bruteforce,credential_access,</group>
+ </rule>
+</group>
+
+
+<group name="local,syscheck,file_integrity,">
+
+  <!-- 100300: File modified in a sensitive directory (Windows + Linux) -->
+  <rule id="100300" level="10">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">(?i)(c:\\company data|/opt/company-data)</field>
+    <description>Skyhunter - File modified in sensitive directory</description>
+    <mitre>
+      <id>T1565.001</id>
+    </mitre>
+    <group>sensitive_file_modified,</group>
+  </rule>
+
+<!-- 100301: File deleted from a sensitive directory (Windows + Linux) -->
+  <rule id="100301" level="12">
+    <if_sid>553</if_sid>
+    <field name="file" type="pcre2">(?i)(c:\\company data|/opt/company-data)</field>
+    <description>Skyhunter - File deleted from sensitive directory</description>
+    <mitre>
+      <id>T1070.004</id>
+    </mitre>
+    <group>sensitive_file_deleted,</group>
+  </rule>
+
+</group>
+
+<group name="local,windows,windows_security,persistence,">
+
+  <!-- 100320: Any scheduled task created (Security Event 4698) -->
+  <rule id="100320" level="8">
+    <if_sid>60228</if_sid>
+    <description>Skyhunter - Scheduled task created on Windows endpoint</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>scheduled_task_created,</group>
+  </rule>
+
+  <!-- 100321: Unusual scheduled task: runs a script interpreter or a user-writable path -->
+  <rule id="100321" level="12">
+    <if_sid>100320</if_sid>
+    <field name="win.eventdata.taskContent" type="pcre2">(?i)(powershell|cmd\.exe|wscript|cscript|mshta|rundll32|\\Temp\\|\\AppData\\)</field>
+    <description>Skyhunter - Unusual scheduled task created (script interpreter or user-writable path)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>scheduled_task_suspicious,</group>
+  </rule>
+
+</group>
